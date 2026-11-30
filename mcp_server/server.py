@@ -11,11 +11,17 @@ from typing import Literal
 from mcp.server.fastmcp import Context, FastMCP
 from mcp.server.transport_security import TransportSecuritySettings
 
-from mcp_server.dispatch import CALL_OUTPUT_DIR
+if (Path(__file__).with_name("dispatch.py")).exists():
+    # HPC-capable server: the dispatch module owns the per-call output dir
+    from mcp_server.dispatch import CALL_OUTPUT_DIR
+else:  # server without HPC dispatch (hpc = false in [tool.mcp-server])
+    from contextvars import ContextVar
+
+    CALL_OUTPUT_DIR: ContextVar[str | None] = ContextVar("call_output_dir", default=None)
 
 Transport = Literal["stdio", "streamable-http"]
 
-# Hosted deployments set these (same convention as the cosmic/spectra/gaia/desc servers):
+# Hosted deployments set these (same convention across every HEP-KE MCP server):
 #   MCP_OUTPUT_ROOT   e.g. /srv/artifacts — every output_dir an agent passes
 #                     is remapped under this directory
 #   MCP_ARTIFACT_URL  e.g. https://files.example.org — returned messages then
@@ -218,7 +224,8 @@ def load_tool_modules():
 
 
 def server_config() -> dict:
-    """The [tool.mcp-server] table: name, instructions, tool_modules."""
+    """The [tool.mcp-server] table: name, skill_prefix, port, hpc, tags,
+    instructions_file, tool_modules (see _standard/STANDARD.md)."""
     return tomllib.loads(pyproject_toml().read_text(encoding="utf-8"))["tool"]["mcp-server"]
 
 

@@ -1,5 +1,8 @@
 # weak-lensing-mcp-server
 
+[![CI](https://github.com/nesar-ai-assistant/weak-lensing-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/nesar-ai-assistant/weak-lensing-mcp-server/actions/workflows/ci.yml)
+`data` `cosmology` `HPC`  ·  part of the [HEP-KE MCP server library](https://hep-ke.github.io/hep-mcp-servers/)
+
 MCP server for public weak-lensing data: DES Y3, DES Y6, KiDS-1000, KiDS-Legacy and HSC Y3.
 It reads subsets of the KiDS-1000 shear catalogue, serves the published data vectors, n(z) and covariances, and predicts ξ±(θ) with CAMB.
 An agent can measure its own ξ± and B modes from galaxies, check a data vector, compute S/N, and compare S8 with published chains.
@@ -10,6 +13,12 @@ Part of the cosmo data MCP server family (sn · galaxy-surveys · cmb-data · we
 
 | | |
 |---|---|
+| Category | data |
+| Domain | cosmology |
+| HPC dispatch | yes (IRI + Globus via hep-genesis) |
+| Skill prefix | `wl` (`list_wl_skills`, `load_wl_skill`) |
+| Default port | `8013` (streamable-http) |
+| Hosted endpoint | none |
 | Surveys | KiDS-1000 (shear catalogue + data vectors), KiDS-Legacy, DES Y3, DES Y6 (published chains only), HSC Y3 |
 | Tools | 24 (4 catalog, 7 summary statistic, 5 published result, 4 meta, 4 dispatch) |
 | Skills | 6 (`skills/`) |
@@ -141,15 +150,68 @@ Catalogue subset: KiDS-North RA 170–190, Dec −2…+2, 79 tiles, 1714314 gala
 ## Install and run
 
 ```bash
-python -m venv .venv && .venv/bin/pip install -e ".[dev,theory]"
-.venv/bin/python -m mcp_server                 # stdio (or ./run_server.sh)
-.venv/bin/python -m mcp_server --transport streamable-http --port 8013
-MPLBACKEND=Agg .venv/bin/python -m pytest -q    # tests (network tests: -m network)
+git clone https://github.com/nesar-ai-assistant/weak-lensing-mcp-server.git && cd weak-lensing-mcp-server
+uv sync                                  # creates this server's own .venv from uv.lock
+# optional extras (uv sync keeps only the extras you name, so list them together):
+#   theory = camb, for predict_shear_correlation (the dev extra also pulls camb); getdist = getdist contours
+uv sync --extra theory --extra getdist
+./run_server.sh                          # stdio (what agent clients launch)
+./run_server.sh --transport streamable-http --port 8013   # URL endpoint at http://127.0.0.1:8013/mcp
 ```
+
+Without uv: `python -m venv .venv && .venv/bin/pip install -e ".[dev]"`, then `./run_server.sh` as above.
 
 - `theory` installs `camb` for `predict_shear_correlation`. pyccl is not used: its macOS wheels need libomp.
 - `treecorr>=5.0.1` and `sacc` are core dependencies. treecorr 5.0.1 is the last release with a macOS x86_64 wheel.
 - `getdist` is optional. Contours use a weighted, smoothed histogram.
+
+## Connect a client
+
+Claude Code (from the repo directory, `.mcp.json` is picked up automatically):
+
+```bash
+claude mcp add wl -- /path/to/weak-lensing-mcp-server/run_server.sh
+```
+
+Claude Desktop, Codex, ChatGPT, Antigravity and hep-genesis-agent: see
+[the library site](https://hep-ke.github.io/hep-mcp-servers/#connect).
+
+## Run on HPC
+
+Heavy tools can run on ALCF Polaris or NERSC Perlmutter through the hep-genesis IRI engine
+(job submission via IRI, staging via Globus). The server holds no credentials, project or
+workdir and never writes batch scripts or opens SSH sessions. Results are identical to a local run.
+
+| kernel | used by | duration hint (s) |
+|---|---|---|
+| `catalogs.kernels.kids1000_subset` | `fetch_shear_catalog` subsets rebuilt on the node | 3600 |
+| `catalogs.kernels.shear_correlation` | `measure_shear_correlation` (treecorr ξ±) | 1800 |
+| `chains.kernels.chain_marginals` | `analyze_wl_chain` | 900 |
+
+- **Client-side (hosted servers, recommended).** `export_dispatch_pack` returns the kernels
+  (`tools/*/kernels.py`, pure numpy/scipy) with a manifest (`function`, `args_shape`, `pip_deps`,
+  `duration_hint_s`, `returns`); the client's hep-genesis harness runs them on its own facility account.
+- **Server-side (server on your own machine).** Install the hep-genesis backend
+  (`pip install -e <hep-genesis-agent>/backend[iri]`), check `auth_status`, then
+  `set_dispatch("polaris" | "perlmutter")`; heavy tools now run each call as one facility job and report
+  `computed_on`. `get_dispatch` shows the current site; `set_dispatch("local")` undoes it.
+
+The `hpc-dispatch-handoff` skill (`load_wl_skill("hpc-dispatch-handoff")`) walks through both modes,
+for example to measure ξ± on a large KiDS-1000 subset with `measure_shear_correlation`.
+
+## Development and tests
+
+```bash
+uv sync --extra dev
+uv run ruff check .
+uv run pytest -m "not network and not slow"   # contract + science tests (what CI runs)
+uv run pytest -m network                       # tests that download public data
+uv run python tests/smoke_server.py            # live stdio server: lists tools and prompts
+```
+
+The generic files (`mcp_server/`, `tools/meta/`, `tests/test_contract.py`,
+`tests/smoke_server.py`, CI) come from the HEP-KE MCP server standard; do not
+edit them per server. Family data conventions: [docs/CONVENTIONS.md](docs/CONVENTIONS.md).
 
 ## Limitations
 
@@ -163,7 +225,7 @@ MPLBACKEND=Agg .venv/bin/python -m pytest -q    # tests (network tests: -m netwo
 - HSC Y3 chains need HSC-SSP credentials and a manual download.
 - The 4.5 GB DES Y6 `3x2pt_nonlin_wcdm` chain is downloaded only with `allow_large=True`.
 
-## Citation
+## Citation and license
 
 - KiDS-1000 shear catalogue: Giblin et al. 2021, A&A 645, A105; Kuijken et al. 2019 (DR4).
 - KiDS-1000 cosmic shear: Asgari et al. 2021, A&A 645, A104 (arXiv:2007.15633); Hildebrandt et al. 2021 (n(z)).
@@ -173,3 +235,5 @@ MPLBACKEND=Agg .venv/bin/python -m pytest -q    # tests (network tests: -m netwo
 - HSC Y3: Li et al. 2023, PRD 108, 123518 (arXiv:2304.00702); Dalal et al. 2023, PRD 108, 123519 (arXiv:2304.00701).
 - Planck 2018: Planck Collaboration 2020, A&A 641, A6.
 - Tools: treecorr (Jarvis et al. 2004); CAMB (Lewis et al. 2000); halofit (Takahashi et al. 2012).
+
+License: MIT (see [LICENSE](LICENSE)).

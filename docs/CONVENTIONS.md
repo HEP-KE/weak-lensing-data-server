@@ -1,5 +1,7 @@
 # cosmo-*-mcp-server family conventions
 
+> Superset: the library-wide HEP-KE MCP server standard, `_standard/STANDARD.md` in the HEP-KE MCPs_servers library (layout, `[tool.mcp-server]`, HPC dispatch, environments, CI, README sections). This file adds the data-family conventions on top of it; where they differ, STANDARD.md wins.
+
 All servers in this family are built from `~/github-integration/cosmo-mcp-template`
 and must stay structurally identical, so an agent that knows one knows them all.
 The wrapper is derived from `desc_mcp_server` (HEP-KE pattern, with IRI dispatch).
