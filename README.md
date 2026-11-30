@@ -1,7 +1,7 @@
-# weak-lensing-mcp-server
+# weak-lensing-data-server
 
-[![CI](https://github.com/HEP-KE/weak-lensing-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/HEP-KE/weak-lensing-mcp-server/actions/workflows/ci.yml)
-`data` `cosmology` `HPC`  ·  part of the [HEP-KE MCP server library](https://hep-ke.github.io/hep-mcp-servers/)
+[![CI](https://github.com/HEP-KE/weak-lensing-data-server/actions/workflows/ci.yml/badge.svg)](https://github.com/HEP-KE/weak-lensing-data-server/actions/workflows/ci.yml)
+`data` `cosmology` `HPC`  ·  part of the [HEP-KE MCP server library](https://hep-ke.github.io/hep-servers/)
 
 MCP server for public weak-lensing data: DES Y3, DES Y6, KiDS-1000, KiDS-Legacy and HSC Y3.
 It reads subsets of the KiDS-1000 shear catalogue, serves the published data vectors, n(z) and covariances, and predicts ξ±(θ) with CAMB.
@@ -45,11 +45,11 @@ Part of the cosmo data MCP server family (sn · galaxy-surveys · cmb-data · we
 
 ### Where the data comes from
 - Bundled: only the 0.6 MB KiDS-1000 tile index and the published S8 table. Everything else needs the network once.
-- Download: data-vector files, release tarballs and chains are fetched once over HTTPS and cached in `~/.cache/cosmo-mcp/weak-lensing-mcp-server/` (override with `$COSMO_MCP_DATA`). URLs were verified on 2026-11-04 (DES Y6 chains on 2026-11-12).
+- Download: data-vector files, release tarballs and chains are fetched once over HTTPS and cached in `~/.cache/cosmo-mcp/weak-lensing-data-server/` (override with `$COSMO_MCP_DATA`). URLs were verified on 2026-11-04 (DES Y6 chains on 2026-11-12).
 - KiDS-1000 shear catalogue: the 17.7 GB FITS is never downloaded whole. `fetch_shear_catalog` reads whole tiles with HTTP Range requests, using the bundled tile→row index. Each tile costs ~17 MB of reads and is cached as a slim file in `kids_1000/shearcat_tiles/`.
 - DES Y6: the 13 published chains come from the public NCSA server (`desdr-server.ncsa.illinois.edu/despublic/y6a2_files/y6_key/chains_release/`). The Y6 2pt data vectors are not public yet. Set `DES_Y6_DATAVECTORS_PUBLIC` and `DES_Y6_DV_URL` in `tools/registry.py` when they are released.
 - Not fetched: DES Y3 Metacal shapes (312 GB HDF5, no subset service), KiDS-Legacy shapes (not linked publicly) and HSC Y3 shapes (HSC-SSP account). The tools raise an error with the reason.
-- HSC Y3 chains need HSC-SSP credentials. Save them as `~/.cache/cosmo-mcp/weak-lensing-mcp-server/hsc_y3/<chain>.txt` and the tools pick them up.
+- HSC Y3 chains need HSC-SSP credentials. Save them as `~/.cache/cosmo-mcp/weak-lensing-data-server/hsc_y3/<chain>.txt` and the tools pick them up.
 - The KiDS server's TLS chain fails with some default CA stores. Downloads use a certifi-backed opener (`tools/datavectors/io.py`).
 
 ## Tools
@@ -150,7 +150,7 @@ Catalogue subset: KiDS-North RA 170–190, Dec −2…+2, 79 tiles, 1714314 gala
 ## Install and run
 
 ```bash
-git clone https://github.com/HEP-KE/weak-lensing-mcp-server.git && cd weak-lensing-mcp-server
+git clone https://github.com/HEP-KE/weak-lensing-data-server.git && cd weak-lensing-data-server
 uv sync                                  # creates this server's own .venv from uv.lock
 # optional extras (uv sync keeps only the extras you name, so list them together):
 #   theory = camb, for predict_shear_correlation (the dev extra also pulls camb); getdist = getdist contours
@@ -170,11 +170,11 @@ Without uv: `python -m venv .venv && .venv/bin/pip install -e ".[dev]"`, then `.
 Claude Code (from the repo directory, `.mcp.json` is picked up automatically):
 
 ```bash
-claude mcp add wl -- /path/to/weak-lensing-mcp-server/run_server.sh
+claude mcp add wl -- /path/to/weak-lensing-data-server/run_server.sh
 ```
 
 Claude Desktop, Codex, ChatGPT, Antigravity and hep-genesis-agent: see
-[the library site](https://hep-ke.github.io/hep-mcp-servers/#connect).
+[the library site](https://hep-ke.github.io/hep-servers/#connect).
 
 ## Run on HPC
 

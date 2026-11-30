@@ -6,7 +6,7 @@ description: First-contact tour - KiDS-1000 shear catalogue subset -> your own x
 # Weak-lensing server tour (shear catalogue -> summary statistics -> compare with published results)
 
 Use one `output_dir` (e.g. `output/tour`). Everything runs locally. Downloads go to
-`~/.cache/cosmo-mcp/weak-lensing-mcp-server` (catalogue tiles are cached per tile).
+`~/.cache/cosmo-mcp/weak-lensing-data-server` (catalogue tiles are cached per tile).
 
 ## Shear catalogue
 1. `list_wl_datasets()` - product counts per data kind (catalogs / summary statistics / published results). `describe_wl_dataset("kids_1000")`
