@@ -1,6 +1,6 @@
 # weak-lensing-mcp-server
 
-[![CI](https://github.com/nesar-ai-assistant/weak-lensing-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/nesar-ai-assistant/weak-lensing-mcp-server/actions/workflows/ci.yml)
+[![CI](https://github.com/HEP-KE/weak-lensing-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/HEP-KE/weak-lensing-mcp-server/actions/workflows/ci.yml)
 `data` `cosmology` `HPC`  ·  part of the [HEP-KE MCP server library](https://hep-ke.github.io/hep-mcp-servers/)
 
 MCP server for public weak-lensing data: DES Y3, DES Y6, KiDS-1000, KiDS-Legacy and HSC Y3.
@@ -150,7 +150,7 @@ Catalogue subset: KiDS-North RA 170–190, Dec −2…+2, 79 tiles, 1714314 gala
 ## Install and run
 
 ```bash
-git clone https://github.com/nesar-ai-assistant/weak-lensing-mcp-server.git && cd weak-lensing-mcp-server
+git clone https://github.com/HEP-KE/weak-lensing-mcp-server.git && cd weak-lensing-mcp-server
 uv sync                                  # creates this server's own .venv from uv.lock
 # optional extras (uv sync keeps only the extras you name, so list them together):
 #   theory = camb, for predict_shear_correlation (the dev extra also pulls camb); getdist = getdist contours
