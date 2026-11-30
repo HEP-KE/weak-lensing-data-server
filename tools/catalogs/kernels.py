@@ -55,7 +55,7 @@ def _ctx():
 
 
 def _get(url: str, rng: str, timeout: float = 300.0, retries: int = 5) -> tuple[bytes, str, int]:
-    req = urllib.request.Request(url, headers={"User-Agent": "weak-lensing-mcp-server/0.2", "Range": "bytes=" + rng})
+    req = urllib.request.Request(url, headers={"User-Agent": "weak-lensing-data-server/0.2", "Range": "bytes=" + rng})
     err = None
     for k in range(retries):
         try:

@@ -1,9 +1,11 @@
-"""Discovery tools every server in the family carries.
+"""Discovery tools every HEP-KE MCP server carries (generic - copied verbatim).
 
 Names are prefixed with the server's ``skill_prefix`` from pyproject
 ([tool.mcp-server]) so several servers can be mounted in one client without
-tool-name collisions: list_<p>_datasets, describe_<p>_dataset,
-list_<p>_skills, load_<p>_skill.
+tool-name collisions:
+
+- every server:                     list_<p>_skills, load_<p>_skill
+- data servers (tools/registry.py): list_<p>_datasets, describe_<p>_dataset
 """
 
 from __future__ import annotations
@@ -83,12 +85,14 @@ def _load_skill(
     return ok(f"Loaded skill {name!r}. Follow these instructions.", instructions=text)
 
 
-_EXPORTS = {
-    f"list_{PREFIX}_datasets": _list_datasets,
-    f"describe_{PREFIX}_dataset": _describe_dataset,
-    f"list_{PREFIX}_skills": _list_skills,
-    f"load_{PREFIX}_skill": _load_skill,
-}
+HAS_REGISTRY = (REPO_ROOT / "tools" / "registry.py").is_file()
+
+_EXPORTS = {}
+if HAS_REGISTRY:
+    _EXPORTS[f"list_{PREFIX}_datasets"] = _list_datasets
+    _EXPORTS[f"describe_{PREFIX}_dataset"] = _describe_dataset
+_EXPORTS[f"list_{PREFIX}_skills"] = _list_skills
+_EXPORTS[f"load_{PREFIX}_skill"] = _load_skill
 for _name, _fn in _EXPORTS.items():
     _fn = validate_call(_fn)
     _fn.__name__ = _fn.__qualname__ = _name

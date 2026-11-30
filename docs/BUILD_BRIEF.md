@@ -13,7 +13,7 @@ directories, and do NOT edit any Hermes config (~/.hermes/...) - servers are NOT
 3. Reference implementations to read (do not modify):
    - `~/github-integration/desc_mcp_server/`: tools/augur_tools/__init__.py (DISPATCH_KERNELS +
      remote_site/run_kernel branch), tools/meta, skills/*.md (skill style), tests/
-   - `~/github-integration/gaia-mcp-server-dispatch-update/tools/cmd_tools.py`: fetch tool with
+   - `~/github-integration/gaia-data-server-dispatch-update/tools/cmd_tools.py`: fetch tool with
      dispatch branch (lines ~55-120), plot tool style
 4. Edit pyproject.toml: `[project].name`, description, dependencies (add only what you need:
    astropy, pandas, h5py, getdist, sacc, ... - prefer pure-Python wheels; heavy/optional
